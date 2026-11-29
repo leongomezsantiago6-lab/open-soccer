@@ -14,15 +14,9 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build
-      - name: Check output folders
-        run: ls -la && ls -la .modelence 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with:
           name: juego-html
-          path: |
-            dist/
-            build/
-            .modelence/
-            out/
-          if-no-files-found: warn
+          path: .modelence/build/client/
+          include-hidden-files: true
           
