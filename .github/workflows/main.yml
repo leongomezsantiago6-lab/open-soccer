@@ -1,4 +1,4 @@
-name: Build HTML
+name: Build Single HTML
 on:
   workflow_dispatch:
   push:
@@ -14,9 +14,36 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build
+
+      - name: Empaquetar en un solo HTML
+        run: |
+          python3 -c '
+          import re, os
+
+          base = ".modelence/build/client"
+          with open(f"{base}/index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          def inline_css(m):
+              path = os.path.join(base, m.group(1).lstrip("/"))
+              with open(path, "r", encoding="utf-8") as f:
+                  return f"<style>{f.read()}</style>"
+
+          def inline_js(m):
+              path = os.path.join(base, m.group(1).lstrip("/"))
+              with open(path, "r", encoding="utf-8") as f:
+                  code = f.read().replace("</script>", "<\\/script>")
+              return f"<script type=\"module\">{code}</script>"
+
+          html = re.sub(r"<link[^>]+href=[\"'\'']([^\"'\'']+\.css)[\"'\''][^>]*>", inline_css, html)
+          html = re.sub(r"<script[^>]+src=[\"'\'']([^\"'\'']+\.js)[\"'\''][^>]*></script>", inline_js, html)
+
+          with open("juego-completo.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          '
+
       - uses: actions/upload-artifact@v4
         with:
-          name: juego-html
-          path: .modelence/build/client/
-          include-hidden-files: true
+          name: juego-un-solo-html
+          path: juego-completo.html
           
